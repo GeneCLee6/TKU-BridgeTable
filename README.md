@@ -2,83 +2,127 @@
   <img src="public/logo.svg" alt="Overtrick" width="392" />
 </p>
 
-# Overtrick
+# Overtrick · TKU BridgeTable
 
-（repo 名稱與內部識別字沿用 TKU BridgeTable；淡江橋藝社是平台上的第一個社團。）
+**A real-time online bridge club: four-player tables, robot partners, board history and club events, running on Cloudflare Workers and Durable Objects.**
 
-**淡江橋藝社自己的線上牌桌。**
+Overtrick is the platform's name; the repository, Worker and package keep the original name, TKU BridgeTable. It was built for the Tamkang University Bridge Club (TKU), the first club on the platform, as a members-only alternative to opening private tables on Bridge Base Online (BBO). The same Worker is also the backend for the sister site [TKU BridgeHall](https://github.com/GeneCLee6/TKU-BridgeHall) (shared accounts, handbook content and AI document import).
 
-BBO（Bridge Base Online）要開桌和朋友打牌得買 premium 會員。淡江牌桌把我們真正會用到的部分做成一個小網站：社員註冊帳號、開一張桌、四個人坐下就自動發牌、打完自動發下一副，叫牌和出牌的樣式都照 BBO 做，打完的每一副都會存進牌局紀錄，可以逐墩重播，也能一鍵在 BBO Handviewer 開啟。
+**Live:** https://tku-bridge-table.genelee-pro.workers.dev (the public page is [`/about`](https://tku-bridge-table.genelee-pro.workers.dev/about); playing needs a club account approved by an admin)
 
-為一個社團設計：最多 10 個帳號（管理員可調），註冊需要邀請碼，並由管理員核准。帳號與姊妹站**淡江橋館**（TKU BridgeHall，原淡江橋譜）共用，這個 Worker 也是橋館線上編輯與 AI 匯入的後端。人不夠時可以放**機器人**補位，機器人用的是淡江橋館「橋譜」區塊裡的社團制度與特約。
+<p align="center">
+  <img src="tests/visual/__screenshots__/table-play-desktop.png" alt="The BBO-style table during play: the robot TKB is dummy in the north seat, chat in the side panel" width="800" />
+  <br />
+  <sub>The table during play (a baseline from the visual regression suite, rendered with test fixtures).</sub>
+</p>
 
-## 功能
+## What it does
 
-| 功能 | 說明 |
+- **Real-time bridge for four**: open a table, sit down, and boards are dealt and scored automatically (duplicate scoring, vulnerability rotation). The bidding box, play, claims and undo requests follow BBO's conventions; spectators can watch.
+- **Robot players (TKB)**: fill one to three empty seats with a rules-based robot that bids in one of four systems (the club's own system, 2/1 Game Forcing compatible with BBO's GIB, SAYC, or Precision), alerts and explains its calls, and defends with the club's signals.
+- **Board history**: every finished board is saved with a hand diagram, the auction, trick-by-trick replay, LIN export and a link to BBO's Handviewer.
+- **Club life**: challenges and team matches, practice tables, puzzles, direct messages and notifications. Newer features (forum, pairs events, rankings, tournaments, a cross-club lobby) sit behind per-club feature flags.
+- **Accounts and admin**: invite code plus admin approval, passwords, Google or LINE sign-in and optional two-step sign-in; admins manage members, permissions and limits. Other clubs can apply to join the platform, each with its own isolated storage.
+- **Installable PWA** with light and dark themes. The UI is available in the club's six languages (Traditional and Simplified Chinese, English, Vietnamese, Japanese and Korean).
+
+## Tech stack
+
+| Layer | Technology |
 | --- | --- |
-| 帳號 | 註冊（邀請碼＋人數上限，送出後等管理員核准）、登入（可顯示／隱藏密碼）、忘記密碼（帳號＋邀請碼送出申請，管理員核准後給一次性重設代碼）、登出、修改密碼；密碼以 PBKDF2 雜湊保存；與淡江橋館共用 |
-| 管理 | 第一個註冊的帳號是管理員：核准或拒絕申請、看所有社員、開淡江橋館的編輯與匯入權限、新增帳號、重設密碼、設定／取消管理員、刪除帳號、改人數上限與邀請碼、關閉牌桌 |
-| 機器人 | 空位可放機器人 **TKB**，一到三人也能打；房主選它用哪一種制度：**2/1** 照 BBO GIB 公開的 2/1 制度叫牌、說明也跟 GIB 一樣（`docs/BBO GIB/`），**SAYC** 照 ACBL 的 Standard American Yellow Card（`docs/systems/sayc.md`），**淡江制度**（1NT 15–17、一高弱二、Bergen、J2N、雷本索、回答性賭倍等）；防守用社團的信號，詳見 `ROBOT.md` |
-| 大廳 | 開新桌、看所有牌桌與座位、點空位坐下、觀看、線上社員 |
-| 牌桌 | BBO 式綠色牌桌，牌的大小隨視窗放大，自己永遠在下方；牌號羅盤（身價紅色、發牌者底線）、身價紅色名牌、輪到誰閃黃框 |
-| 叫牌 | BBO 叫牌盒（1–7 → ♣♦♥♠NT，Pass 綠 / X 紅 / XX 藍 / Alert 黃），只能按合法叫品；叫牌時中間是放大的叫牌表，欄位依自己的座位排列（左手敵方、同伴、右手敵方、自己），表頭標出名字，叫牌超過 5 輪就在表格內捲動並自動跟到最新；輪到自己才在叫牌表與手牌之間出現叫牌盒；Alert 說明只給對手看 |
-| 側欄 | BBO 式：最右側一條直立選單（聊天、社員、紀錄），點一個才展開、再點一次收起；社員顯示上線狀態與所在牌桌；紀錄可切換本桌／我的，點一副直接在側欄看牌例、叫牌與逐墩重播，左邊照常打牌 |
-| 出牌 | 必須跟花色、首攻後夢家攤牌（左右家的夢家照 BBO 分四個花色欄、上下疊放；夢家也看得到莊家的牌）、莊家出夢家的牌、勝墩高亮、上一墩 |
-| 攤牌與撤回 | 攤牌由另外兩位非夢家接受；撤回由對手同意 |
-| 計分 | 複式橋牌計分（含加倍、再加倍、滿貫、身價），16 副身價循環 |
-| 觀看 | 沒坐下的人可以觀看，看得到四家牌（同 BBO kibitz） |
-| 聊天 | 每張桌子有聊天室 |
-| 牌局紀錄 | 我打過的／全部社員，有頁碼、每頁 10／20／50／100 副；牌例圖（含點力）、叫牌過程、逐墩重播、出牌紀錄、BBO Handviewer、複製 LIN |
-| 斷線 | 重新整理或斷線後自動重連（每 15 秒心跳，手機切回來立刻檢查），座位與牌局都保留；房主可以請人離座 |
-| 手機版 | 左右兩家橫躺、像面對面坐著，名牌固定長度不會跑掉 |
-| 手機 App | 可安裝成 App（PWA）：iPhone 用 Safari「分享 → 加入主畫面」，Android 用 Chrome「安裝應用程式」；「我的帳號」有說明與安裝按鈕 |
-| 顯示 | 六種語言（繁中、簡中、英、越、日、韓）、實體牌／文字牌（♠ A K Q）、淺色／深色、雙色／四色牌，手機可用 |
+| Frontend | React 19, TypeScript (strict), Vite, styled-components, React Router |
+| Backend | Cloudflare Workers, Durable Objects (SQLite-backed, WebSocket Hibernation API), D1, R2, Browser Run, cron triggers |
+| Shared engine | `shared/`: a pure TypeScript bridge engine (dealing, auction, play, scoring, LIN) used by both the server and the browser |
+| AI | Anthropic Claude API with structured outputs, for importing Word/PDF documents into BridgeHall |
+| Quality | Vitest + Testing Library, Playwright (visual regression and WebKit smoke tests), oxlint, GitHub Actions |
 
-## 文件
+## Architecture
 
-| 文件 | 內容 |
-| --- | --- |
-| [`docs/ROADMAP.md`](docs/ROADMAP.md) | 開發路線圖：從現在到 M1、M2 完成的每一批 PR |
-| [`docs/PRD/`](docs/PRD/README.md) | 產品需求：總 PRD（願景、功能需求、里程碑）、BBO 競品分析、12 個 epic 的驗收條件與 task 拆分 |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | 資料夾結構、遊戲引擎、伺服器、通訊協定、可見性規則、儲存 |
-| [`DESIGN.md`](DESIGN.md) | 設計系統：色彩、BBO 牌桌、元件、版面、Logo |
-| [`ROBOT.md`](ROBOT.md) | 機器人的叫牌制度、防守信號，與淡江橋館（橋譜區塊）的對照；制度引擎 |
-| [`docs/BBO GIB/`](docs/BBO%20GIB/README.md) | 2/1 機器人（GIB 相容）的依據：BBO 公開資料的來源、我們整理的制度表、待核對清單 |
-| [`DEPLOY.md`](DEPLOY.md) | 部署到 Cloudflare、管理員、邀請碼、人數上限、資料存在哪 |
-| [`RULES.md`](RULES.md) | 工程慣例與 commit 格式 |
-| [`CLAUDE.md`](CLAUDE.md) | 給 AI 協作者的專案說明 |
+```mermaid
+flowchart LR
+  B["Browser (React app)"] -- "HTTP /api/*" --> W["Worker: routing, auth, static assets"]
+  B -- "WebSocket /ws" --> C
+  B -- "WebSocket /ws/table/:id" --> T
+  H["TKU BridgeHall (Vercel)"] -- "/api/* rewrite" --> W
+  W --> C["Club Durable Object: accounts, lobby, table directory, history, handbook content"]
+  W --> T["TableObject Durable Object, one per table: seats, auction, play, robots, chat"]
+  C <-- "Durable Object RPC" --> T
+  C <-- "RPC" --> E["EventObject, one per challenge or team match (behind a switch)"]
+  C -- "outbox" --> D[("D1: history index replica")]
+  W --> R[("R2: backups, files")]
+  W -- "streamed response" --> A["Claude API"]
+```
 
-## 技術
+- Each club is one Durable Object and each table is its own `TableObject`. Actions inside one object run in order, so the game logic needs no locks.
+- `ClubService` and `TableService` never touch Cloudflare APIs directly; they work through `Store` and `Connections` interfaces, so the whole server runs in Node under Vitest with an in-memory store.
+- Details are in [`ARCHITECTURE.md`](ARCHITECTURE.md) (section 5.10 for the table split, section 4 for visibility rules, section 5.12 for D1).
 
-- React 19 + TypeScript（strict）+ Vite + styled-components 6（與 TKU BridgeHall 相同）
-- Cloudflare Workers + 一個 Durable Object（帳號、牌桌、牌局紀錄、WebSocket），免費方案即可
-- `shared/`：前後端共用的橋牌引擎（發牌、叫牌、出牌、計分、LIN），純函式
-- Vitest + Testing Library；oxlint
+## Engineering highlights
 
-選擇理由見 `ARCHITECTURE.md` §6。
+1. **One Durable Object per table.** The first version kept the whole club in one Durable Object, which handles one thing at a time. With many tables, every robot card queued behind every other table's bids, chat and lobby updates, and a single alarm could run thirty tables' robot work at once on the free plan's tight CPU budget. Tables moved into their own `TableObject` with their own alarm queue, and the club is only woken when something visible in the lobby changes, not for every card. Typed errors are wrapped so they survive RPC, existing tables are migrated on load, and a `TABLE_OBJECTS=off` switch can move tables back.
+2. **The server decides who sees which cards.** All rules (turn order, legal calls, following suit) are checked on the server, and the browser only renders the `legalCalls` / `legalCards` it is sent. `worker/views.ts` builds a separate view for each viewer: a player sees their own hand and dummy after the opening lead, dummy also sees declarer's hand, and spectators see all four. Robots get the same restricted view, so they cannot peek.
+3. **Robot changes are measured, not guessed.** An evaluation harness (`eval/`) plays one robot version against another on the same deals and reports IMPs per board with a 95% confidence interval, typically over 5,000 boards. In CI, a pull request that touches the robots or the engine plays a 200-board quick set against the base branch and fails if it is worse by more than two standard errors and 0.25 IMP per board; bidding and card-play question banks act as a ratchet that may not lose correct answers. Double-dummy analysis is used offline for measurement and in the browser for post-mortems; the live robot only uses what it can see. A separate tool replays members' own BBO records (LIN files) and compares each decision with TKB's.
+4. **Working inside a 10 ms CPU budget.** The Workers free plan allows very little CPU per request, so the AI import endpoint passes Claude's streamed response straight through to the browser instead of parsing it, PDFs go through Anthropic's Files API instead of being base64-encoded in the Worker, and the history pages are answered from a D1 replica (kept in sync with an outbox) instead of waking the club's Durable Object.
+5. **Safe delivery.** Every PR gets its own preview Worker with separate storage, there is a staging environment, and production deploys only after CI passes on `main`, followed by a smoke test. Data is backed up to R2 daily, and the security headers and CSP are generated from code and tested.
 
-## 開始使用
+## Getting started
 
-需要 Node.js 22。
+Requires Node.js 22.
 
 ```bash
 npm install
-cp .dev.vars.example .dev.vars   # 本機的邀請碼
-npm run dev                      # http://localhost:5173（前端＋Worker＋Durable Object）
+cp .dev.vars.example .dev.vars   # local settings; every value may stay empty
+npm run dev                      # http://localhost:5173 (frontend, Worker and Durable Objects together)
 ```
 
-| 指令 | 說明 |
+The first account registered locally becomes the admin. To try four players on one machine, use separate browser profiles or private windows, or seat three robots.
+
+`.dev.vars.example` lists the optional local settings (no secrets are committed): `INVITE_CODE`, `EDGE_AUTH_SECRET`, `SEEN_SALT`, `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY` / `MAIL_FROM`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`, `VAPID_*`, `LINE_CHANNEL_ID` / `LINE_CHANNEL_SECRET` and `PLATFORM_OWNER`. Each feature stays off while its values are empty. The AI import also needs `ANTHROPIC_API_KEY`. Production secrets are set with `wrangler secret put` (see [`DEPLOY.md`](DEPLOY.md)).
+
+| Command | What it does |
 | --- | --- |
-| `npm run dev` | 開發伺服器，前端與 Worker 一起跑，本機資料存在 `.wrangler/` |
-| `npm run build` | 型別檢查並建置到 `dist/` |
-| `npm run preview` | 預覽建置結果 |
-| `npm run typecheck` | 只做型別檢查 |
+| `npm run dev` | Development server with the Worker; local data lives in `.wrangler/` |
+| `npm run build` | Type check, production build to `dist/`, static asset check |
+| `npm run typecheck` | Type check only |
 | `npm run lint` | oxlint |
-| `npm test` | 執行一次全部測試 |
-| `npm run deploy` | 建置並部署到 Cloudflare（見 `DEPLOY.md`） |
+| `npm test` | All Vitest tests (engine, server, components) |
+| `npm run test:visual` | Playwright visual regression (baselines are made in Playwright's Linux container; see `playwright.config.ts`) |
+| `npm run eval` | Robot evaluation: one robot version against another on the same deals |
+| `npm run quiz` / `npm run quiz:play` | Bidding and card-play question banks |
+| `npm run deploy` | Build and deploy to Cloudflare (normally done by CI) |
 
-本機要測四人同桌，可以開四個不同的瀏覽器設定檔（或一般＋無痕視窗＋其他瀏覽器），各自登入一個帳號。
+## Testing and CI
 
-## Logo
+GitHub Actions ([`.github/workflows/`](.github/workflows)):
 
-宮燈標誌最早來自淡江橋譜（現淡江橋館，已改用屋簷＋拱門），現在只給牌桌用，字標是「TKU BridgeTable · 淡江牌桌」。原創圖形，未使用淡江大學校徽、BBO 標誌或任何註冊商標。本專案與 Bridge Base Online 無關，只參考其介面樣式。
+- **CI** on every push and PR: lint, type check, Vitest, production build.
+- **Visual regression** in Playwright's container against committed screenshot baselines (desktop, tablet, phone, dark mode, several languages), plus WebKit smoke tests of the production build.
+- **Robot evaluation gate** and **bidding / card-play question banks** on PRs, comparing the branch with the base branch.
+- **Preview** deployments per PR, **staging**, and **deploy** to production after CI succeeds on `main`.
+
+Tests live in `tests/`: `engine` (rules, scoring, LIN), `worker` (accounts, seating, visibility, permissions, history; Node with an in-memory store), `presentation` (components with Testing Library) and `visual` (Playwright).
+
+## Project status
+
+Live in production on the Cloudflare Workers free plan. Built in October and November 2026: about 320 commits, almost all merged through pull requests. The features marked as flagged above are implemented and tested but off by default until a club switches them on. The robot is rules-based; a stronger robot using server-side double-dummy analysis is deferred because it needs a paid plan.
+
+## Documentation
+
+Planning and design documents in `docs/` (and the design documents at the root) are written in Chinese, the working language of the project.
+
+| Document | Contents |
+| --- | --- |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Folder structure, engine, server, protocol, visibility rules, storage, decision records |
+| [`ROBOT.md`](ROBOT.md) | The robot's bidding systems, defence and evaluation results |
+| [`eval/README.md`](eval/README.md) | The robot evaluation platform |
+| [`DEPLOY.md`](DEPLOY.md) | Deployment, environments, secrets, backups |
+| [`DESIGN.md`](DESIGN.md) | Design system |
+| [`docs/PRD/`](docs/PRD/README.md), [`docs/ROADMAP.md`](docs/ROADMAP.md) | Product requirements, epics and roadmap |
+| [`RULES.md`](RULES.md), [`CLAUDE.md`](CLAUDE.md) | Engineering conventions and notes for AI coding agents |
+
+## How it's built
+
+Built spec-first with AI coding agents (Claude Code); every change goes through review, tests and CI.
+
+## Notes
+
+The logo is original artwork and does not use any university crest or registered trademark. This project is not affiliated with Bridge Base Online; it only follows the look of its table.
