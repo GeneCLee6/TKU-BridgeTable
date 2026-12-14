@@ -10,7 +10,7 @@ import { defineConfig } from '@playwright/test'
  * - A change meant to look different: the failed CI job uploads a `visual` artifact with the diffs
  *   (test-results/) and new baselines (tests/visual/__screenshots__/); check the diffs, copy the
  *   new baselines in and commit them. Or, with Docker:
- *   docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.64.0-noble \
+ *   docker run --rm -v "$PWD":/work -w /work mcr.microsoft.com/playwright:v1.65.1-noble \
  *     sh -c "npm ci && npx playwright test --update-snapshots"
  * - Locally without Docker, `PW_CHANNEL=msedge npm run test:visual -- --project=chromium --update-snapshots`
  *   draws the screens with the installed Edge, to look at; do not commit those.
