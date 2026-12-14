@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test'
 import { MARK_CARDS, MARK_GOLD_CARD, MARK_RADIUS, WORD_HEIGHT, WORD_PATHS, WORD_STROKE, WORD_WIDTH } from '../src/components/overtrickArt.ts'
 
 /**
- * Makes the Overtrick logo files, app icons and share picture in `public/` (DESIGN.md §6), once:
+ * Makes the TKU BridgeTable logo files, app icons and share picture in `public/` (DESIGN.md §6), once:
  * they are committed, nothing here runs in the build. Run it after changing the shapes:
  *
  *   node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/brand-assets.ts [outDir]
@@ -29,10 +29,10 @@ const word = (attrs: string) =>
 /** Light or dark page: the colours follow the viewer's setting */
 const THEMED = `<style>.ink{fill:${NAVY}}.word{stroke:${NAVY}}.gold{fill:${GOLD}}@media (prefers-color-scheme:dark){.ink{fill:${OFF_WHITE}}.word{stroke:${OFF_WHITE}}.gold{fill:${GOLD_DARK}}}</style>`
 
-const logoMark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Overtrick">${THEMED}${markShapes('class="ink"', 'class="gold"')}</svg>\n`
+const logoMark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TKU BridgeTable">${THEMED}${markShapes('class="ink"', 'class="gold"')}</svg>\n`
 
 const LOGO_WIDTH = 78 + WORD_WIDTH + 4
-const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGO_WIDTH} 64" role="img" aria-label="Overtrick">${THEMED}${markShapes('class="ink"', 'class="gold"')}<g transform="translate(78 ${(64 - WORD_HEIGHT) / 2})">${word('class="word"')}</g></svg>\n`
+const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${LOGO_WIDTH} 64" role="img" aria-label="TKU BridgeTable">${THEMED}${markShapes('class="ink"', 'class="gold"')}<g transform="translate(78 ${(64 - WORD_HEIGHT) / 2})">${word('class="word"')}</g></svg>\n`
 
 /** A navy tile with the mark inset: reads on a browser tab of either colour, and at 16 px */
 const tile = (radius: number, inset: number, title = '') => {
@@ -44,7 +44,7 @@ const share = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"
 <rect width="1200" height="630" fill="${NAVY}"/>
 <rect y="618" width="1200" height="12" fill="${GOLD_DARK}"/>
 <g transform="translate(96 150) scale(3.6)">${markShapes(`fill="${OFF_WHITE}"`, `fill="${GOLD_DARK}"`)}</g>
-<g transform="translate(372 190) scale(2.72)">${word(`stroke="${OFF_WHITE}"`)}</g>
+<g transform="translate(372 205) scale(1.55)">${word(`stroke="${OFF_WHITE}"`)}</g>
 <text x="380" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="600" fill="${OFF_WHITE}">Online bridge for clubs</text>
 <text x="380" y="458" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#aab4c8">Live tables, robots, analysis, team matches</text>
 </svg>`
@@ -53,7 +53,7 @@ const out = process.argv[2] ?? 'public'
 mkdirSync(out, { recursive: true })
 writeFileSync(`${out}/logo-mark.svg`, logoMark)
 writeFileSync(`${out}/logo.svg`, logo)
-writeFileSync(`${out}/favicon.svg`, tile(14, 5, 'Overtrick'))
+writeFileSync(`${out}/favicon.svg`, tile(14, 5, 'TKU BridgeTable'))
 
 const browser = await chromium.launch({ channel: process.env.PW_CHANNEL || undefined })
 async function png(file: string, svg: string, width: number, height: number) {

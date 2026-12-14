@@ -11,7 +11,7 @@ import { usePreferences } from '../state/PreferencesContext.tsx'
 import { mobile } from '../styles/tokens.ts'
 
 /**
- * The platform's landing page (e12-t13, `/about`): what Overtrick is, how a club joins, and the way
+ * The platform's landing page (e12-t13, `/about`): what TKU BridgeTable is, how a club joins, and the way
  * back to one's own club. Anyone may read it, signed in or not; it is the one page in English until
  * the visitor chooses a language (`App.tsx`). Every claim here is about something the site really
  * does: check the code before adding one. scripts/seo.ts gives crawlers these words as plain HTML.

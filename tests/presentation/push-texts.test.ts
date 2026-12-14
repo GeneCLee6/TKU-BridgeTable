@@ -45,7 +45,7 @@ describe('push texts (e1-t28)', () => {
           const push = pushMessage(n, lang, { forum: true })
           expect(push.body, `${lang} ${kind}`).toBe(notificationText(STRINGS[lang], n))
           expect(push.url).toBe(notificationLink(n, { forum: true }))
-          expect(push.title).toBe('Overtrick')
+          expect(push.title).toBe('TKU BridgeTable')
           expect(push.tag).toBe('n1')
         }
       }

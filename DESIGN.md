@@ -254,27 +254,27 @@
 
 ## 6. Logo
 
-平台叫 **Overtrick**（社長 2026-11-07 決定）；淡江橋藝社是平台上的一個社團，保留自己的宮燈。Logo 與品牌名稱只有英文，沒有中文，也不配中文名。
+平台叫 **TKU BridgeTable**，簡稱 BridgeTable（擁有者 2026-12-14 決定，跟 repo、網址一致；取代 2026-11-07 的 Overtrick）；淡江橋藝社是平台上的一個社團，保留自己的宮燈。Logo、頁面標題、PWA 名稱與通知標題都用英文的 TKU BridgeTable（主畫面上的短名是 BridgeTable）；繁中與簡中的內文、Email 用「淡江橋牌桌」／「淡江桥牌桌」，跟「淡江橋館」並列。
 
-### 6.1 Overtrick（平台）
+### 6.1 TKU BridgeTable（平台）
 
-原創的記號：從上往下看的一墩牌，四張牌圍成一圈，圍出名字的 O；上面那張金色的牌往外跨出一步，就是比合約多出來的那一墩。字標沒有用字型，是手畫的筆畫（圓頭、等寬），放在哪裡都一樣、也不會有別的語言。不模仿 BBO、Funbridge、Bridgemate。
+原創的記號：從上往下看的一張牌桌，一墩的四張牌各在一個座位前，圍成一圈；上面那張金色的牌往外跨出一步，是贏下這一墩的牌。字標「TKU BridgeTable」沒有用字型，是手畫的筆畫（圓頭、等寬，g 有下伸），放在哪裡都一樣、也不會有別的語言。不模仿 BBO、Funbridge、Bridgemate。
 
-- **形狀只有一份**：`src/components/overtrickArt.ts`。`components/Logo.tsx` 畫頁面裡的（`OvertrickMark`、`OvertrickName`、`OvertrickWordmark`），`scripts/brand-assets.ts` 產生 `public/` 的檔案；檔案是產生一次後提交的，build 不跑它。改形狀後重跑（指令在檔頭）。
+- **形狀只有一份**：`src/components/overtrickArt.ts`。`components/Logo.tsx` 畫頁面裡的（`OvertrickMark`、`OvertrickName`、`OvertrickWordmark`；檔名與元件名是內部識別字，沿用舊名），`scripts/brand-assets.ts` 產生 `public/` 的檔案；檔案是產生一次後提交的，build 不跑它。改形狀後重跑（指令在檔頭）。
 - **顏色**：頁面裡的環用 `currentColor`、金牌用 `theme.colors.accent`。SVG 與 PNG 讀不到 tokens，所以寫死同樣的值：藏青 `#16243f`（`header`）、米白 `#f3efe6`（`onHeader`）、金 `#c9972e`（`accent` 淺色）、`#e0b255`（`accent` 深色）。
 - **檔案**：`public/logo.svg`（記號＋字標）、`public/logo-mark.svg`（記號），兩個都用 `prefers-color-scheme` 跟著淺色或深色；`public/favicon.svg` 與 App 圖示 `icon-192.png`、`icon-512.png`、`apple-touch-icon.png`、`icon-maskable-512.png`（可遮罩，記號在中間 80％內）是藏青底的方塊，放在任何顏色的分頁上都看得清楚，16 px 也認得出來；`public/og-image.png` 是 1200×630 的分享預覽圖。
 - 改了圖示要把 `public/sw.js` 的 `CACHE` 版本加一，已安裝的手機才不會留著舊圖。
 
 ### 6.2 平台與社團怎麼一起出現
 
-**社員看到的是自己的社團，Overtrick 是它所在的平台。**
+**社員看到的是自己的社團，TKU BridgeTable 是它所在的平台。**
 
 | 情境 | 頁首 |
 | --- | --- |
-| 社員（登入後），或社團自己的登入頁 | 社團的記號＋社團名稱（連回社團首頁），名稱下面一行小字的 Overtrick 記號＋字標（連到 `/about`）。1400 px 以下字收掉，只留社團記號與小的 Overtrick 記號；手機也一樣 |
-| 沒登入的訪客，在主網址的 `/about`、`/clubs/apply`、`/privacy`、`/terms`、`/share/…` | 只有 Overtrick：這些頁不屬於任何社團 |
+| 社員（登入後），或社團自己的登入頁 | 社團的記號＋社團名稱（連回社團首頁），名稱下面一行小字的 TKU BridgeTable 記號＋字標（連到 `/about`）。1400 px 以下字收掉，只留社團記號與小的平台記號；手機也一樣 |
+| 沒登入的訪客，在主網址的 `/about`、`/clubs/apply`、`/privacy`、`/terms`、`/share/…` | 只有 TKU BridgeTable：這些頁不屬於任何社團 |
 
-社團的記號：淡江是宮燈，**任何語言都不換**，管理頁也沒有換 Logo 的地方；社團名稱跟著語言（`t.tkuClubName`）。其他社團用自己上傳的 Logo（AC-12.2，`ClubMark`：正方形，`object-fit: contain`，圓角同 `radius.sm`，透明背景保留）；沒有上傳或圖片載不到時用名稱的第一個字（`ClubLetter`）。名稱與 Logo 都來自那個社團公開的 manifest（`src/lib/useClubName.ts` 的 `useClubBrand`：`short_name` 與 `/api/logo` 的那個圖示）。登入頁的卡片也一樣：社團的記號與名稱，下面一行 Overtrick。社團的 Logo 也是它「加入主畫面」的唯一圖示（取代 Overtrick 的圖示），平台後台的社團列表與申請審核也顯示它。
+社團的記號：淡江是宮燈，**任何語言都不換**，管理頁也沒有換 Logo 的地方；社團名稱跟著語言（`t.tkuClubName`）。其他社團用自己上傳的 Logo（AC-12.2，`ClubMark`：正方形，`object-fit: contain`，圓角同 `radius.sm`，透明背景保留）；沒有上傳或圖片載不到時用名稱的第一個字（`ClubLetter`）。名稱與 Logo 都來自那個社團公開的 manifest（`src/lib/useClubName.ts` 的 `useClubBrand`：`short_name` 與 `/api/logo` 的那個圖示）。登入頁的卡片也一樣：社團的記號與名稱，下面一行 TKU BridgeTable。社團的 Logo 也是它「加入主畫面」的唯一圖示（取代平台的圖示），平台後台的社團列表與申請審核也顯示它。
 
 ### 6.3 淡江橋藝社的宮燈
 

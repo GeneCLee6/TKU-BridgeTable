@@ -80,6 +80,7 @@ depends_on: [E1, E11]
 
 - [x] `e12-t13` 產品命名、Logo、官網介紹頁 · AC-12.6 · M
   - 完成（2026-11-07，社長決定平台叫 **Overtrick**）：原創的記號與字標（`DESIGN.md` §6，頁面與檔案共用 `src/components/overtrickArt.ts`），favicon、App 圖示、PWA 名稱。頁首：社員看到自己的社團（淡江是宮燈），Overtrick 是它所在的平台（§6.2）。官網介紹頁在 `/about`：根目錄是淡江的登入與大廳，社員的網址不能變。介紹頁對還沒選語言的訪客一律英文（`PreferencesProvider` 的 `unchosenLang`，不寫進設定），其他頁面的語言偵測不變；舊資料的語言跟瀏覽器不同才算選過。名稱換到介面、Email、推播、法律頁、匯出檔與驗證器 App；淡江橋藝社的名稱、網址、帳號、cookie、儲存 key、Worker 與 repo 名稱都沒動。
+  - 改名（2026-12-14，擁有者）：平台改回 **TKU BridgeTable**（簡稱 BridgeTable，中文內文「淡江橋牌桌」），跟 repo 與網址一致；字標重畫成「TKU BridgeTable」，記號不變。內部識別字（`overtrickArt.ts`、`Overtrick*` 元件名、TKU Arcade token 的 `iss`、`#overtrick_token`）沒動。
 - [x] `e12-t14` SEO：公開頁的標題、描述、分享預覽圖 · AC-12.6 · S · ← e12-t13
   - 完成（2026-11-07）：網頁是靜態資產、不經過 Worker，所以每頁的 meta 在 build 時做成檔案（`scripts/seo.ts`、`scripts/seo-plugin.ts`），不花請求的 CPU：`/about`、`/clubs/apply`、`/privacy`、`/terms` 各有標題、描述、canonical、Open Graph、Twitter card（介紹頁的 HTML 另外帶整頁英文內容），其他路徑拿到的 `index.html` 一律 `noindex`，分享連結再加 `X-Robots-Tag`；`robots.txt`、`sitemap.xml`、1200×630 的 `public/og-image.png`。網址只寫在 `shared/site.ts` 的 `SITE_URL`，買網域後改一行（`DEPLOY.md` §4.21）。staging 與預覽站要求不被收錄。CSP 沒動。
 - [x] `e12-t15` 公告系統（平台與社團）· AC-12.7
@@ -99,6 +100,6 @@ depends_on: [E1, E11]
 ## 未決問題
 
 - [x] **Q:** 產品名稱要不要保留「BridgeTable」？淡江以外的社團是否願意用帶「淡江」的產品？
-      **A:** 不保留。平台叫 **Overtrick**（社長 2026-11-07 決定），只有英文，淡江橋藝社是平台上的社團。
+      **A:** 2026-11-07 社長定為 **Overtrick**；**2026-12-14 擁有者改回 TKU BridgeTable**（簡稱 BridgeTable），跟 repo 與網址一致，淡江橋藝社是平台上的社團。
 - [ ] **Q:** 先收社團的錢還是個人的錢？
       **A:** _(unanswered)_
