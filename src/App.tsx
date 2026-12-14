@@ -214,9 +214,10 @@ export function App() {
     document.title = pageTitle(pathname)
   }, [pathname])
   return (
-    // Only the landing page is in English for someone who has not chosen; every other page keeps
-    // the browser's language as it always has (社長 2026-11-07)
-    <PreferencesProvider unchosenLang={pathname === LANDING_PAGE ? 'en' : undefined}>
+    // Every page, the landing page included, starts in the browser's language until the viewer picks
+    // one from the header's language menu (owner, 2026-12-14; it replaces the English-only landing
+    // page of 2026-11-07)
+    <PreferencesProvider>
       <GlobalStyle />
       <ToastProvider>
         <AuthProvider>

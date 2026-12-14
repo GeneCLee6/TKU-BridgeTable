@@ -5,9 +5,10 @@ import { PreferencesProvider, usePreferences } from '../../src/state/Preferences
 import { STRINGS } from '../../src/strings.ts'
 
 /**
- * Only the landing page is in English for someone who has not chosen a language (社長 2026-11-07,
- * `unchosenLang`, which `App.tsx` passes on that page alone). Every other page keeps detecting the
- * browser's language, and what the landing page shows must never be saved as the viewer's language.
+ * Every page starts in the browser's language until the viewer picks one (owner, 2026-12-14): the
+ * landing page no longer forces English. `PreferencesProvider` keeps its `unchosenLang` option (a
+ * page's language for a viewer who has not chosen, never saved), which `App.tsx` no longer uses;
+ * the first block pins how that option behaves should a page need it again.
  */
 
 const KEY = 'tku-bridge-table:prefs'
@@ -30,9 +31,12 @@ const page = (landing: boolean) => (
 )
 
 const saved = () => JSON.parse(localStorage.getItem(KEY) ?? '{}') as { lang?: string; langChosen?: boolean }
-const browserSpeaks = (language: string) => vi.spyOn(navigator, 'language', 'get').mockReturnValue(language)
+const browserSpeaks = (language: string) => {
+  vi.spyOn(navigator, 'languages', 'get').mockReturnValue(language ? [language] : [])
+  return vi.spyOn(navigator, 'language', 'get').mockReturnValue(language)
+}
 
-describe('the landing page’s language', () => {
+describe('a page given unchosenLang', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.restoreAllMocks()
@@ -99,6 +103,7 @@ describe('members’ language detection is unchanged', () => {
     ['vi-VN', 'vi'],
     ['en-US', 'en'],
     ['fr-FR', 'en'],
+    ['', 'en'],
   ])('a %s browser sees %s', (language, lang) => {
     browserSpeaks(language)
     render(page(false))
@@ -112,5 +117,30 @@ describe('members’ language detection is unchanged', () => {
     localStorage.setItem(KEY, JSON.stringify({ lang: 'vi' }))
     render(page(false))
     expect(screen.getByRole('status')).toHaveTextContent('vi')
+  })
+})
+
+describe('the landing page follows the browser too', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it.each([
+    ['zh-TW', 'zh'],
+    ['en-AU', 'en'],
+    ['ja-JP', 'ja'],
+  ])('a %s browser that has chosen nothing sees %s', (language, lang) => {
+    browserSpeaks(language)
+    render(page(false))
+    expect(screen.getByRole('status')).toHaveTextContent(lang)
+    expect(screen.getByText(STRINGS[lang as keyof typeof STRINGS].landing.headline)).toBeInTheDocument()
+  })
+
+  it('reads the top of navigator.languages first', () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh-TW', 'en-US'])
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
+    render(page(false))
+    expect(screen.getByRole('status')).toHaveTextContent('zh')
   })
 })

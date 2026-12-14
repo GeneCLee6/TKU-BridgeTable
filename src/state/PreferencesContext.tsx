@@ -26,7 +26,7 @@ interface Prefs extends SoundPrefs {
   lang: Lang
   /**
    * Whether the viewer picked `lang` themselves (a language menu), rather than it coming from their
-   * browser. Only the landing page asks (`unchosenLang`); the app itself treats both alike
+   * browser. Only a page given `unchosenLang` asks (none does since 2026-12-14); the app treats both alike
    */
   langChosen: boolean
   cardStyle: CardStyle
@@ -77,16 +77,19 @@ export function storedLang(): Lang {
   return isLang(stored) ? stored : systemLang()
 }
 
-/** Traditional Chinese unless the browser asks for another language the site speaks (else English) */
+/**
+ * The browser's top preference: Chinese gets Traditional Chinese (Simplified for zh-Hans, zh-CN and
+ * zh-SG, which the site also speaks), another language the site speaks gets that one, and anything
+ * else - or no answer at all - gets English
+ */
 function systemLang(): Lang {
   try {
-    const wanted = navigator.language.toLowerCase()
-    if (!wanted) return 'zh'
+    const wanted = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase()
     if (wanted.startsWith('zh')) return /hans|cn|sg/.test(wanted) ? 'zh-Hans' : 'zh'
     const base = wanted.split('-')[0]
     return isLang(base) ? base : 'en'
   } catch {
-    return 'zh'
+    return 'en'
   }
 }
 
