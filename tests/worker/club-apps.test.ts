@@ -17,8 +17,8 @@ import { memoryStore } from './sqlite.ts'
  */
 
 const STATIC_MANIFEST = {
-  name: 'Overtrick',
-  short_name: 'Overtrick',
+  name: 'TKU BridgeTable',
+  short_name: 'TKU BridgeTable',
   start_url: '/',
   scope: '/',
   display: 'standalone',
@@ -64,9 +64,9 @@ describe('a home-screen app per club', () => {
     expect(answer.headers.get('Content-Type')).toMatch(/^application\/manifest\+json/)
     expect(await answer.json()).toEqual({
       ...STATIC_MANIFEST,
-      name: '臺大橋藝社・Overtrick',
+      name: '臺大橋藝社・BridgeTable',
       short_name: '臺大橋藝社',
-      description: '臺大橋藝社 on Overtrick',
+      description: '臺大橋藝社 on TKU BridgeTable',
       id: '/c/ntu/',
       start_url: '/c/ntu/',
       scope: '/c/ntu/',

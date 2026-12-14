@@ -18,7 +18,7 @@ describe('private pages', () => {
     expect(index).not.toContain('og:')
     expect(index).not.toContain('rel="canonical"')
     expect(index).not.toMatch(CJK)
-    expect(index).toContain('<title>Overtrick</title>')
+    expect(index).toContain('<title>TKU BridgeTable</title>')
   })
 
   it('a shared board says noindex in a header too, at any club’s address', () => {
@@ -85,17 +85,17 @@ describe('public pages', () => {
 
   it('the tab says each public page’s title, and the platform’s name elsewhere', () => {
     expect(pageTitle('/about')).toBe(about.title)
-    expect(pageTitle('/')).toBe('Overtrick')
-    expect(pageTitle('/table/t1')).toBe('Overtrick')
+    expect(pageTitle('/')).toBe('TKU BridgeTable')
+    expect(pageTitle('/table/t1')).toBe('TKU BridgeTable')
   })
 })
 
 describe('the brand’s files', () => {
   it.each(['public/logo.svg', 'public/logo-mark.svg', 'public/favicon.svg', 'public/manifest.webmanifest'])('%s is in English only', (file) => {
     const text = readFileSync(file, 'utf8')
-    expect(text).toContain('Overtrick')
+    expect(text).toContain('BridgeTable')
     expect(text).not.toMatch(CJK)
-    expect(text).not.toContain('BridgeTable')
+    expect(text).not.toContain('Overtrick')
   })
 
   it('the logo files read in the dark as well', () => {

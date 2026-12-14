@@ -13,13 +13,13 @@
 export const SITE_URL = 'https://bridgetable.genelee.dev'
 
 /** The platform's name, in every language; a club's own name is separate */
-export const PLATFORM_NAME = 'Overtrick'
+export const PLATFORM_NAME = 'TKU BridgeTable'
 
 /** The landing page. The root stays the 淡江 club's, so its members' address does not change */
 export const LANDING_PAGE = '/about'
 
 /** The share picture (`public/`), 1200×630 */
-export const SHARE_IMAGE = { path: '/og-image.png', width: 1200, height: 630, alt: 'Overtrick: online bridge for clubs' }
+export const SHARE_IMAGE = { path: '/og-image.png', width: 1200, height: 630, alt: 'TKU BridgeTable: online bridge for clubs' }
 
 export interface PublicPage {
   path: string
@@ -38,15 +38,15 @@ const DESCRIPTION =
  * to it whatever the visitor's language (社長 2026-11-07)
  */
 export const PUBLIC_PAGES: readonly PublicPage[] = [
-  { path: LANDING_PAGE, file: 'about.html', title: 'Overtrick: online bridge for clubs', description: DESCRIPTION },
+  { path: LANDING_PAGE, file: 'about.html', title: 'TKU BridgeTable: online bridge for clubs', description: DESCRIPTION },
   {
     path: '/clubs/apply',
     file: 'clubs/apply.html',
-    title: 'Apply for a club · Overtrick',
-    description: 'Apply to open your bridge club on Overtrick: its own address, members, tables and records. Free to use.',
+    title: 'Apply for a club · TKU BridgeTable',
+    description: 'Apply to open your bridge club on TKU BridgeTable: its own address, members, tables and records. Free to use.',
   },
-  { path: '/privacy', file: 'privacy.html', title: 'Privacy policy · Overtrick', description: 'How Overtrick collects, uses and protects your personal data.' },
-  { path: '/terms', file: 'terms.html', title: 'Terms of use · Overtrick', description: 'The terms for using Overtrick, online bridge for clubs.' },
+  { path: '/privacy', file: 'privacy.html', title: 'Privacy policy · TKU BridgeTable', description: 'How TKU BridgeTable collects, uses and protects your personal data.' },
+  { path: '/terms', file: 'terms.html', title: 'Terms of use · TKU BridgeTable', description: 'The terms for using TKU BridgeTable, online bridge for clubs.' },
 ]
 
 /** The tab's title on a page of the app: a public page's own, else the platform's name */

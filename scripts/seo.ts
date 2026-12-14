@@ -1,4 +1,4 @@
-import { PUBLIC_PAGES, LANDING_PAGE, SHARE_IMAGE, SITE_URL, type PublicPage } from '../shared/site.ts'
+import { PUBLIC_PAGES, LANDING_PAGE, PLATFORM_NAME, SHARE_IMAGE, SITE_URL, type PublicPage } from '../shared/site.ts'
 import type { Strings } from '../src/strings.ts'
 
 /**
@@ -21,7 +21,7 @@ function headTags(page: PublicPage, siteUrl: string, indexable: boolean): string
     ...(indexable ? [] : ['<meta name="robots" content="noindex" />']),
     `<link rel="canonical" href="${url}" />`,
     meta('property', 'og:type', 'website'),
-    meta('property', 'og:site_name', 'Overtrick'),
+    meta('property', 'og:site_name', PLATFORM_NAME),
     meta('property', 'og:title', page.title),
     meta('property', 'og:description', page.description),
     meta('property', 'og:url', url),

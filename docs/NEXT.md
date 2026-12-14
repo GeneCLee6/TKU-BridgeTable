@@ -222,6 +222,7 @@
      - #316 術語：介面上的橋牌術語六種語言都保留英文，用語表在 `DESIGN.md` §8。一般用語（叫牌、墩、花色）與成局、迫叫、扣叫等留翻譯。謎題文字沒改（`first-set.ts`）：一改，已發布的題目會退回草稿，進度也會重來；所以謎題頁暫時是外框英文、題目中文。橋譜原文也沒改，`AuctionBox` 的橋譜解釋、制度卡的文章連結會和英文術語並排。
      - #318 桌機 1280 寬時牌桌標題的按鈕跑到北家牌底下，齒輪點不到，改成換行並加測試。橋館 #75：開關說明、`TableRobotKind` 補上 SAYC 與精準制（`parity` 從 #312、#313 之後就是紅的）。
      - #321（`e12-t13`、`e12-t14`）產品名稱定為 **Overtrick**（社長 2026-11-07）：Logo、`/about` 介紹頁（沒選過語言的人看英文，社員的語言偵測不變）、靜態 SEO 頁、分享圖；網址只來自 `shared/site.ts` 的 `SITE_URL`。淡江橋藝社的名稱、網址、帳號都不變。`/` 是 `noindex`（淡江登入頁不在搜尋結果）。沒實測：登入後的頁首、Facebook／LINE 分享預覽、PWA 換圖示。
+     - **2026-12-14 更新**：擁有者決定平台改回 **TKU BridgeTable**（簡稱 BridgeTable，中文內文「淡江橋牌桌」），跟 repo 與網址 `bridgetable.genelee.dev` 一致；介面、Email、推播、Logo 字標、PWA 名稱、SEO、匯出檔、驗證器 App 都換了，內部識別字（含 TKU Arcade 交接的 `iss: 'overtrick'`、`#overtrick_token`）不動（DESIGN.md §6）。
      - #320 術語第二批：成局、迫叫、扣叫等 13 個詞改英文，謎題文字也改；十題的 `revision` 都變，已發布的會退回草稿，進度重來。橋譜內容照舊（社長決定）。
      - 待社長：買網域（`overtrick.com` 已被註冊，建議 `overtrick.app`，DEPLOY.md §4.21）、查商標、`MAIL_FROM` 顯示名稱、`PLATFORM_OWNER`；`MAX_USERS` 目前是 10，招外校社團前要決定。
   0w. **2026-11-07 第十七輪（社長：「繼續做下一步，不衝突的多 agent 同時做」；七個 PR）**：

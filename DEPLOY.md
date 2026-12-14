@@ -1,6 +1,6 @@
 # DEPLOY — 部署與管理
 
-平台 **Overtrick**（淡江橋藝社是平台上的第一個社團）部署在 Cloudflare Workers（免費方案）。Worker 與 repo 的名稱維持 `tku-bridge-table`、不改。前端靜態檔案、API、WebSocket 與資料庫都在同一個 Worker 底下，網址是 `https://tku-bridge-table.genelee-pro.workers.dev`。
+平台 **TKU BridgeTable**（淡江橋藝社是平台上的第一個社團）部署在 Cloudflare Workers（免費方案）。Worker 與 repo 的名稱維持 `tku-bridge-table`、不改。前端靜態檔案、API、WebSocket 與資料庫都在同一個 Worker 底下，網址是 `https://tku-bridge-table.genelee-pro.workers.dev`。
 
 這個 Worker 也是姊妹站**淡江橋譜**（TKU BridgeBook，部署在 Vercel）的後端：兩個網站共用同一批帳號，橋譜線上編輯的內容、版本紀錄與 AI 匯入也存在這裡。橋譜的 `vercel.json` 把它的 `/api/*` 轉給這個 Worker（見 ARCHITECTURE.md §5.2）。**Worker 的網址若改變，要同步改橋譜的 `vercel.json` 與 `src/lib/api.ts` 的 `TABLE_SITE`。**
 
@@ -599,7 +599,7 @@ npx wrangler secret put TURNSTILE_SECRET_KEY        # 貼上 widget 的 Secret K
    npx wrangler secret put RESEND_API_KEY --name tku-bridge-table-staging   # staging
    ```
 
-   寄件人 `MAIL_FROM` 加到 `wrangler.jsonc` 的 `vars`（或用 secret，一樣有效），要是驗證過的網域上的地址，例如 `"MAIL_FROM": "Overtrick <no-reply@example.org>"`。
+   寄件人 `MAIL_FROM` 加到 `wrangler.jsonc` 的 `vars`（或用 secret，一樣有效），要是驗證過的網域上的地址，例如 `"MAIL_FROM": "TKU BridgeTable <no-reply@example.org>"`。
 4. 部署後到「我的帳號」綁定自己的 Email，確認收得到驗證信；登出後在登入頁按「忘記密碼？」，應該先看到「用 Email 重設密碼」。
 
 - 兩個都設才會打開；只設一個等於沒設。

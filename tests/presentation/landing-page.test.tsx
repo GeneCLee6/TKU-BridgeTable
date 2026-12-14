@@ -64,10 +64,10 @@ describe('the landing page', () => {
     for (const text of Object.values(l).flat()) if (typeof text === 'string') expect(text).not.toMatch(/\d{2,}|NT\$|\$|plan|price|users/i)
   })
 
-  it('names Overtrick in every language, with the bridge terms in English (DESIGN.md §8)', () => {
+  it('names TKU BridgeTable in every language (淡江橋牌桌 in Chinese prose), with the bridge terms in English (DESIGN.md §8)', () => {
     for (const t of Object.values(STRINGS)) {
-      expect(t.appName).toBe('Overtrick')
-      expect(t.landing.lead).toContain('Overtrick')
+      expect(t.appName).toBe('TKU BridgeTable')
+      expect(t.landing.lead).toMatch(/TKU BridgeTable|淡江橋牌桌|淡江桥牌桌/)
       expect(t.landing.analysisP).toContain('Double Dummy')
       expect(t.landing.robotsP).toContain('Precision')
       expect(t.landing.joinSteps).toHaveLength(3)
@@ -95,7 +95,7 @@ describe('the header', () => {
     signedIn(null)
     clubBits()
     show(<AppHeader />, path)
-    expect(banner().getByRole('img', { name: 'Overtrick' })).toBeInTheDocument()
+    expect(banner().getByRole('img', { name: 'TKU BridgeTable' })).toBeInTheDocument()
     expect(banner().queryByRole('link', { name: 'Tamkang Bridge Club' })).not.toBeInTheDocument()
   })
 

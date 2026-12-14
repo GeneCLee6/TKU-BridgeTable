@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import styled from 'styled-components'
 import { MARK_CARDS, MARK_GOLD_CARD, MARK_RADIUS, WORD_HEIGHT, WORD_PATHS, WORD_STROKE, WORD_WIDTH } from './overtrickArt.ts'
+import { PLATFORM_NAME } from '../../shared/site.ts'
 
 /**
- * The logos (DESIGN.md §6). The platform's is Overtrick's, in `overtrickArt.ts`; a club's is its own:
+ * The logos (DESIGN.md §6). The platform's (TKU BridgeTable) is in `overtrickArt.ts`; a club's is its own:
  * 淡江's lantern, the logo another club set (AC-12.2), or a letter for a club with none.
  */
 
@@ -11,7 +12,7 @@ const GoldCard = styled.rect`
   fill: ${({ theme }) => theme.colors.accent};
 `
 
-/** Overtrick's mark: its ring in the text's colour, so it follows the header and the theme */
+/** The platform's mark: its ring in the text's colour, so it follows the header and the theme */
 export function OvertrickMark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden focusable="false">
@@ -23,7 +24,7 @@ export function OvertrickMark({ size = 24 }: { size?: number }) {
   )
 }
 
-/** Overtrick's name as drawn in the logo: no font, and the same in every language */
+/** The platform's name as drawn in the logo: no font, and the same in every language */
 export function OvertrickName({ height = 16 }: { height?: number }) {
   return (
     <svg width={(height * WORD_WIDTH) / WORD_HEIGHT} height={height} viewBox={`0 0 ${WORD_WIDTH} ${WORD_HEIGHT}`} aria-hidden focusable="false">
@@ -45,7 +46,7 @@ const Full = styled.span`
 /** The whole logo: the mark and the name, with the name's height given */
 export function OvertrickWordmark({ height = 20 }: { height?: number }) {
   return (
-    <Full role="img" aria-label="Overtrick" style={{ fontSize: height }}>
+    <Full role="img" aria-label={PLATFORM_NAME} style={{ fontSize: height }}>
       <OvertrickMark size={height * 1.3} />
       <OvertrickName height={height} />
     </Full>

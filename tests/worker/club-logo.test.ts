@@ -291,7 +291,7 @@ describe('a club’s logo, set by its admins', () => {
 })
 
 describe('the logo on the home screen', () => {
-  const STATIC = { name: 'Overtrick', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] }
+  const STATIC = { name: 'TKU BridgeTable', icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }] }
 
   it('is the club’s only icon when it has one; without one the platform’s stay', () => {
     expect(clubManifest(STATIC, 'ntu', '臺大橋藝社', { version: 7, type: 'image/webp', size: 512 }).icons).toEqual([
