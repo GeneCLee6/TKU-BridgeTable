@@ -70,9 +70,28 @@ function systemMode(): ThemeMode {
   }
 }
 
+/**
+ * `?lang=` in the address: a language the site speaks (`en`, `zh-TW`, `zh-Hans`, `ja`, `ko`, `vi`; `zh`
+ * too). It is taken as the viewer's choice and saved, so a link (the owner's portfolio) can open the
+ * site in a given language
+ */
+function urlLang(): Lang | null {
+  try {
+    const wanted = new URLSearchParams(window.location.search).get('lang')
+    if (!wanted) return null
+    if (/^zh(-tw|-hant.*)?$/i.test(wanted)) return 'zh'
+    if (/^zh-(hans|cn).*$/i.test(wanted)) return 'zh-Hans'
+    return isLang(wanted) ? wanted : null
+  } catch {
+    return null
+  }
+}
+
 /** The language chosen, or else the browser's; for what must speak without this provider (`RootBoundary`) */
 // oxlint-disable-next-line react/only-export-components
 export function storedLang(): Lang {
+  const forced = urlLang()
+  if (forced) return forced
   const stored = readStored().lang
   return isLang(stored) ? stored : systemLang()
 }
@@ -116,11 +135,12 @@ export function PreferencesProvider({
 }) {
   const [prefs, setPrefs] = useState<Prefs>(() => {
     const stored = readStored()
+    const forced = urlLang()
     return {
       mode: stored.mode ?? systemMode(),
       deck: stored.deck ?? 'two',
-      lang: isLang(stored.lang) ? stored.lang : systemLang(),
-      langChosen: wasChosen(stored),
+      lang: forced ?? (isLang(stored.lang) ? stored.lang : systemLang()),
+      langChosen: forced ? true : wasChosen(stored),
       cardStyle: stored.cardStyle ?? 'cards',
       sound: stored.sound ?? DEFAULT_SOUND_PREFS.sound,
       soundStyle: SOUND_STYLES.includes(stored.soundStyle as SoundStyle) ? stored.soundStyle! : DEFAULT_SOUND_PREFS.soundStyle,

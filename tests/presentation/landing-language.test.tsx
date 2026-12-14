@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PreferencesProvider, usePreferences } from '../../src/state/PreferencesContext.tsx'
 import { STRINGS } from '../../src/strings.ts'
 
@@ -142,5 +142,34 @@ describe('the landing page follows the browser too', () => {
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US')
     render(page(false))
     expect(screen.getByRole('status')).toHaveTextContent('zh')
+  })
+})
+
+describe('?lang= in the address', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+  afterEach(() => window.history.replaceState(null, '', '/'))
+
+  it.each([
+    ['en', 'en'],
+    ['zh-TW', 'zh'],
+    ['zh-Hans', 'zh-Hans'],
+    ['ja', 'ja'],
+  ])('?lang=%s opens in %s and saves it as the choice', (param, lang) => {
+    browserSpeaks(param === 'en' ? 'zh-TW' : 'en-AU')
+    localStorage.setItem(KEY, JSON.stringify({ lang: 'ko', langChosen: true }))
+    window.history.replaceState(null, '', `/about?lang=${param}`)
+    render(page(false))
+    expect(screen.getByRole('status')).toHaveTextContent(lang)
+    expect(saved()).toMatchObject({ lang, langChosen: true })
+  })
+
+  it('ignores a language the site does not speak', () => {
+    browserSpeaks('en-AU')
+    window.history.replaceState(null, '', '/?lang=fr')
+    render(page(false))
+    expect(screen.getByRole('status')).toHaveTextContent('en')
   })
 })
