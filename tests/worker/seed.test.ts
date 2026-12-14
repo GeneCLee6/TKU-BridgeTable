@@ -106,6 +106,7 @@ describe('seed (e11-t15)', () => {
 
   it('never seeds production or an unknown site', () => {
     expect(() => checkTarget('https://tku-bridge-table.genelee-pro.workers.dev')).toThrow(/Refusing/)
+    expect(() => checkTarget('https://bridgetable.genelee.dev')).toThrow(/Refusing/)
     expect(() => checkTarget('https://example.com')).toThrow(/Refusing/)
     expect(() => checkTarget('not a url')).toThrow(/Not a URL/)
     expect(checkTarget('https://tku-bridge-table-pr-12.genelee-pro.workers.dev/lobby')).toBe(

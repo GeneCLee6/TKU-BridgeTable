@@ -6,8 +6,11 @@
  * cookies and data whatever this says.
  */
 
-/** Where the production site is served. Not a domain we do not own: see DEPLOY.md §4.21 */
-export const SITE_URL = 'https://tku-bridge-table.genelee-pro.workers.dev'
+/**
+ * Where the production site is served. Not a domain we do not own: see DEPLOY.md §4.21. The old
+ * https://tku-bridge-table.genelee-pro.workers.dev keeps working; this is only the canonical one
+ */
+export const SITE_URL = 'https://bridgetable.genelee.dev'
 
 /** The platform's name, in every language; a club's own name is separate */
 export const PLATFORM_NAME = 'TKU BridgeTable'
