@@ -4,6 +4,10 @@
   "main": "./worker/index.ts",
   "compatibility_date": "2026-09-01",
   "observability": { "enabled": true },
+  // Production also answers on its custom domain (genelee.dev zone, same account); the workers.dev
+  // URL stays. Routes are inherited by environments, so staging and preview clear them
+  "workers_dev": true,
+  "routes": [{ "pattern": "bridgetable.genelee.dev", "custom_domain": true }],
   "assets": {
     // env.ASSETS: the Worker reads the static manifest to make another club's (worker/manifest.ts)
     "binding": "ASSETS",
@@ -53,7 +57,7 @@
     "MAX_USERS": "10",
     // TKU Arcade's sign-in (e1-t37, DEPLOY.md §4.22): where a token may be sent back to. Off until the
     // secret ARCADE_LOGIN_SECRET is set too. Staging and previews have neither
-    "ARCADE_ORIGINS": "https://tku-arcade.genelee-pro.workers.dev,https://tku-arcade-pr-*.genelee-pro.workers.dev"
+    "ARCADE_ORIGINS": "https://arcade.genelee.dev,https://tku-arcade.genelee-pro.workers.dev,https://tku-arcade-pr-*.genelee-pro.workers.dev"
   },
   // Staging and PR previews (DEPLOY.md §2.1): separate Workers, so each has its own Durable Object
   // namespace and storage and never touches production data. Pick one at build time with
@@ -64,6 +68,9 @@
   "env": {
     "staging": {
       "name": "tku-bridge-table-staging",
+      // Never the production custom domain: staging stays on workers.dev
+      "workers_dev": true,
+      "routes": [],
       "durable_objects": {
         "bindings": [
           { "name": "CLUB", "class_name": "Club" },
@@ -87,6 +94,9 @@
     // would be shared by every preview and mix their clubs' boards, so their history stays in the club
     "preview": {
       "name": "tku-bridge-table-preview",
+      // Never the production custom domain: previews stay on workers.dev
+      "workers_dev": true,
+      "routes": [],
       "durable_objects": {
         "bindings": [
           { "name": "CLUB", "class_name": "Club" },

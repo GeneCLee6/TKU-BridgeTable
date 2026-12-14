@@ -139,6 +139,8 @@ describe('Google sign-in helpers (e1-t31)', () => {
     const worker = new URL('https://tku-bridge-table.example.dev/api/auth/google/start')
     expect(oauthSite('https://tku-bridge-table.example.dev', worker)).toEqual({ origin: 'https://tku-bridge-table.example.dev', site: 'table' })
     expect(oauthSite(BOOK_SITE, worker)).toEqual({ origin: BOOK_SITE, site: 'book' })
+    expect(oauthSite('https://bridgehall.genelee.dev', worker)).toEqual({ origin: 'https://bridgehall.genelee.dev', site: 'book' })
+    expect(oauthSite('https://bridgehall.genelee.dev.evil.example', worker)).toBeNull()
     expect(oauthSite('https://evil.example', worker)).toBeNull()
     expect(oauthSite('http://localhost:5174', worker)).toBeNull()
     expect(oauthSite('', worker)).toBeNull()

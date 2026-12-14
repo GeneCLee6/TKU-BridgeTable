@@ -15,7 +15,7 @@ import { route, type Routes } from '../../worker/routing.ts'
 /** Signing in to TKU Arcade (e1-t37, worker/arcade-login.ts, ARCHITECTURE.md §5.2) */
 
 const SECRET = 'a-test-secret-that-is-long-enough-0123456789'
-const ORIGINS = 'https://tku-arcade.genelee-pro.workers.dev,https://tku-arcade-pr-*.genelee-pro.workers.dev'
+const ORIGINS = 'https://arcade.genelee.dev,https://tku-arcade.genelee-pro.workers.dev,https://tku-arcade-pr-*.genelee-pro.workers.dev'
 const ARCADE = 'https://tku-arcade.genelee-pro.workers.dev'
 const STATE = 'Zm9vYmFyYmF6cXV4MTIzNDU2'
 const NOW = Date.UTC(2026, 10, 9, 12)
@@ -55,6 +55,8 @@ describe('the allow-list', () => {
     expect(allowedReturn(`${ARCADE}/`, patterns)?.origin).toBe(ARCADE)
     expect(allowedReturn(`${ARCADE}/r/abc?x=1`, patterns)?.href).toBe(`${ARCADE}/r/abc?x=1`)
     expect(allowedReturn('https://tku-arcade-pr-42.genelee-pro.workers.dev/', patterns)).not.toBeNull()
+    expect(allowedReturn('https://arcade.genelee.dev/rooms/x', patterns)).not.toBeNull()
+    expect(allowedReturn('https://arcade.genelee.dev.evil.example/', patterns)).toBeNull()
   })
 
   it('never anything else (no open redirect)', () => {

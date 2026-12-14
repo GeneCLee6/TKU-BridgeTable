@@ -16,7 +16,7 @@
  * `OAuthProvider`.
  */
 
-import { BOOK_SITE } from '../shared/book-site.ts'
+import { BOOK_SITES } from '../shared/book-site.ts'
 import { CLUB_PARAM, clubCookieName, DEFAULT_CLUB_ID } from '../shared/clubs.ts'
 import type { OAuthName } from '../shared/protocol.ts'
 
@@ -96,7 +96,7 @@ export async function pkceChallenge(verifier: string): Promise<string> {
 
 /**
  * The site a flow runs on, as the page says (`location.origin`), if it is one of ours: this
- * Worker's own address (淡江牌桌, staging) or 淡江橋館 (`BOOK_SITE`, whose `/api/*` Vercel passes
+ * Worker's own address (淡江牌桌, staging) or 淡江橋館 (`BOOK_SITES`, whose `/api/*` Vercel passes
  * here, so its cookies stay on its own domain). On a Worker served from localhost any localhost
  * port goes too (橋館's dev server proxies to the table's). Anything else is refused: providers only
  * send browsers back to the callback addresses registered for the client, and this keeps every
@@ -104,7 +104,7 @@ export async function pkceChallenge(verifier: string): Promise<string> {
  */
 export function oauthSite(pageOrigin: string, workerUrl: URL): { origin: string; site: 'table' | 'book' } | null {
   if (pageOrigin === workerUrl.origin) return { origin: pageOrigin, site: 'table' }
-  if (pageOrigin === BOOK_SITE) return { origin: pageOrigin, site: 'book' }
+  if (BOOK_SITES.includes(pageOrigin)) return { origin: pageOrigin, site: 'book' }
   const local = (host: string) => host === 'localhost' || host === '127.0.0.1'
   try {
     const page = new URL(pageOrigin)

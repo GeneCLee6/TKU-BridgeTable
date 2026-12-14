@@ -860,7 +860,7 @@ Worker 變數 `CLUBS`（逗號分隔的社團 id，小寫英數與 `-`）讓 Wor
 
 ## 4.21 官網、SEO 與之後買網域（`e12-t13`、`e12-t14`，2026-11-07）
 
-**現況**：正式站的網址就是 `workers.dev`。所有 canonical、分享預覽圖、`robots.txt`、`sitemap.xml` 的網址都來自 `shared/site.ts` 的 `SITE_URL` 這一行（build 時寫進檔案，`scripts/seo.ts`）。
+**現況**（2026-12-14 起）：正式站掛上自訂網域 `https://bridgetable.genelee.dev`（`wrangler.jsonc` 的 `routes`，`custom_domain`；staging 與預覽明寫 `routes: []`），`SITE_URL` 已改成它；舊網址 `https://tku-bridge-table.genelee-pro.workers.dev` 保留、照常可用。下面「買了網域之後」的第 1、2 步已由 PR 完成（網域由 wrangler 部署時建立，不用進儀表板），第 3–5 步仍要擁有者做。CI 的 `CLOUDFLARE_API_TOKEN` 要能管 `genelee.dev` zone（Zone → Workers Routes：Edit）。橋館的自訂網域 `https://bridgehall.genelee.dev` 也在 `shared/book-site.ts` 的 `BOOK_SITES`，`oauthSite` 接受它，Google／LINE 也要登記它的回呼網址。以前的說明：正式站的網址就是 `workers.dev`。所有 canonical、分享預覽圖、`robots.txt`、`sitemap.xml` 的網址都來自 `shared/site.ts` 的 `SITE_URL` 這一行（build 時寫進檔案，`scripts/seo.ts`）。
 
 **爬蟲收到什麼**（`curl -s https://<網站>/about | head -40`）：`/about`、`/clubs/apply`、`/privacy`、`/terms` 是 build 時做的靜態檔，有自己的標題、描述、canonical、Open Graph 與 Twitter card；`/about` 另外帶整頁的英文內容。其他路徑（包括根目錄 `/`）拿到 `index.html`，`<meta name="robots" content="noindex">`；`/share/*` 再加 `X-Robots-Tag: noindex`。`robots.txt` 故意不擋私人頁：爬蟲要讀得到頁面才看得到 `noindex`。staging 與 PR 預覽（build 時有 `CLOUDFLARE_ENV`）的 `robots.txt` 是 `Disallow: /`，公開頁也 `noindex`。頁面都不經過 Worker，不佔 10 ms CPU，也不用付費功能。
 
@@ -880,7 +880,7 @@ Worker 變數 `CLUBS`（逗號分隔的社團 id，小寫英數與 `-`）讓 Wor
 
 姊妹站 TKU Arcade（另一個 repo `GeneCLee6/TKU-Arcade`、另一個 Worker `tku-arcade`）讓淡江的社員用這裡的帳號登入：這裡簽一個 5 分鐘的 token，TKU Arcade 驗簽後發自己的 session（ARCHITECTURE.md §5.2「TKU Arcade 的登入交接」）。**預設關閉**：沒設 secret 時 `GET /api/arcade/login` 回 404 `arcadeLoginOff`，什麼都不會發生。
 
-- `ARCADE_ORIGINS`（var，已經寫在 `wrangler.jsonc` 頂層）：TKU Arcade 的正式站與 PR 預覽。換網址或買了網域就改這一行，走 PR。staging 與預覽沒有。
+- `ARCADE_ORIGINS`（var，已經寫在 `wrangler.jsonc` 頂層）：TKU Arcade 的正式站（`https://arcade.genelee.dev` 與舊的 workers.dev 兩個）與 PR 預覽。換網址或買了網域就改這一行，走 PR。staging 與預覽沒有。
 - `ARCADE_LOGIN_SECRET`（Worker secret，至少 32 字）：**跟 TKU Arcade 的 `AUTH_SHARED_SECRET` 同一個值**。
 
 **打開**（兩邊用同一個值；值不要貼進聊天、issue 或 PR）：

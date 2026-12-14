@@ -5,6 +5,12 @@ import { CLUB_PROFILE_ID } from './protocol.ts'
 export const BOOK_SITE = 'https://tku-bridge-hall.vercel.app'
 
 /**
+ * Every address BridgeHall is served on (Vercel passes their `/api/*` here): `BOOK_SITE` and its
+ * custom domain. Each one's `/api/auth/<provider>/callback` must be registered with Google and LINE
+ */
+export const BOOK_SITES: readonly string[] = [BOOK_SITE, 'https://bridgehall.genelee.dev']
+
+/**
  * A convention's page, at one of its sections, read with a system profile (BridgeHall e7-t05):
  * /c/:slug/:sectionId?profile=<id>. The handbook opens the profile only for a reader who may read
  * it (the club's, the default, is left out), and sends a signed-out reader through its login page and back (`?next=`)
