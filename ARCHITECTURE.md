@@ -1,6 +1,6 @@
-# ARCHITECTURE — Overtrick（repo：TKU-BridgeTable）
+# ARCHITECTURE — TKU BridgeTable（repo：TKU-BridgeTable）
 
-> 平台叫 Overtrick（2026-11-07），淡江橋藝社是平台上的第一個社團；內部識別字（repo、Worker、cookie、儲存 key）沿用舊名、不改。官網介紹頁在 `/about`，SEO 見 DEPLOY.md §4.21，平台與社團怎麼一起出現見 DESIGN.md §6.2。
+> 平台叫 TKU BridgeTable（簡稱 BridgeTable，中文內文「淡江橋牌桌」；擁有者 2026-12-14 改回，2026-11-07 到 12-14 叫 Overtrick），淡江橋藝社是平台上的第一個社團；內部識別字（Worker、cookie、儲存 key、TKU Arcade token 的 `iss: 'overtrick'` 與 `#overtrick_token`）沿用舊名、不改。官網介紹頁在 `/about`，SEO 見 DEPLOY.md §4.21，平台與社團怎麼一起出現見 DESIGN.md §6.2。
 
 ## 1. 總覽
 
@@ -46,7 +46,7 @@
 
 - **網址**：淡江維持原本的網址（`/`、`/table/<id>`、`/history/<id>`…），其他社團在 `/c/<id>/…`（`/c/ntu/`、`/c/ntu/table/<id>`）；`/c/tku/…` 換成原本的網址（頁面載入時 `history.replaceState`，`src/main.tsx`）。網址的規則都在 `shared/clubs.ts`：`clubPath(社團, 路徑)`、`clubOfPath(路徑)`。
 - **前端從網址知道社團**（`src/lib/club.ts`）：載入時讀一次，React Router 用 `basename="/c/<id>"`，所以 app 裡每個 `<Link>`、`navigate()`、通知中心的連結都留在同一個社團，不用逐一改。每個 `fetch` 帶 `X-Club-Id`（`clubHeaders`，`request`、下載、錯誤回報），WebSocket、`<img>` 的頭像與下載連結帶 `?club=`（`withClub`）。淡江的請求什麼都不加，跟以前一模一樣。社團不存在時 `/api/me` 回 `unknownClub`，頁面顯示「找不到這個社團」。各社團的 localStorage 草稿分開（`clubStorageKey`：論壇草稿）。
-- **加入主畫面**：其他社團的頁面把 `<link rel="manifest">` 換成 `/c/<id>/manifest.webmanifest`（`linkClubManifest`，`src/main.tsx` 載入時），並拿掉淡江的 `apple-mobile-web-app-title`，所以從 `/c/<id>/` 加入主畫面得到的是那個社團的 app：`id`、`start_url`、`scope` 都是 `/c/<id>/`，名稱是社團的名稱（`meta:club`，`Club.clubBrand`），顏色跟淡江的 `public/manifest.webmanifest` 同一份（Worker 讀它再改，`worker/manifest.ts`）；圖示是社團的 Logo（下面「社團 Logo」），沒有 Logo 時沿用 Overtrick 的。淡江的 manifest 不變。這個網址要先給 Worker（`wrangler.jsonc` 的 `run_worker_first` 加 `/c/*/manifest.webmanifest`，靜態檔案的 binding `ASSETS`）；社團不存在回 404 `unknownClub`、暫停中回 403，`/c/tku/` 給淡江原本的。service worker 只有一個（`/sw.js`，範圍 `/`），管全部社團的頁面；網頁都是同一個 app shell，離線時給的也是同一份。
+- **加入主畫面**：其他社團的頁面把 `<link rel="manifest">` 換成 `/c/<id>/manifest.webmanifest`（`linkClubManifest`，`src/main.tsx` 載入時），並拿掉淡江的 `apple-mobile-web-app-title`，所以從 `/c/<id>/` 加入主畫面得到的是那個社團的 app：`id`、`start_url`、`scope` 都是 `/c/<id>/`，名稱是社團的名稱（`meta:club`，`Club.clubBrand`），顏色跟淡江的 `public/manifest.webmanifest` 同一份（Worker 讀它再改，`worker/manifest.ts`）；圖示是社團的 Logo（下面「社團 Logo」），沒有 Logo 時沿用平台的。淡江的 manifest 不變。這個網址要先給 Worker（`wrangler.jsonc` 的 `run_worker_first` 加 `/c/*/manifest.webmanifest`，靜態檔案的 binding `ASSETS`）；社團不存在回 404 `unknownClub`、暫停中回 403，`/c/tku/` 給淡江原本的。service worker 只有一個（`/sw.js`，範圍 `/`），管全部社團的頁面；網頁都是同一個 app shell，離線時給的也是同一份。
 - **登入範圍**：每個社團的登入 cookie 名稱不同，淡江沿用原名（`tbt_session`、`tbt_pass`、`tbt_google`、`tbt_line`），其他社團是 `<原名>_<id>`（`clubCookieName`）；社團只讀自己名稱的 cookie，同一個瀏覽器可以同時登入兩個社團。`tbt_device` 全站一個。理由與另一個做法（`Path=/c/<id>/`）的比較在 docs/SECURITY.md「社團與 cookie」。
 - **連結帶社團**：平台核准新社團的信裡的連結是 `/c/<id>/`（`worker/platform.ts` 的 `clubAddress` 用 `clubPath`）；分享連結（`BoardShareDialog`，`appPath`）、Email 驗證與重設密碼的連結（`ClubService.sendVerification`／`requestEmailReset` 用 `clubPath`）、推播的網址（`pushMessage`／`testPushMessage` 的 `clubId`，`PushService` 的 `clubId`）、OAuth 的導回（`Club.inClub`：導回的路徑一律在那個社團的網址下），都開在對的社團。通知中心本來就是 app 裡的相對路徑（`notificationLink`），跟著 `basename`。淡江橋館的連結（`BOOK_SITE`）不變。
 - **Google／LINE**：目前只給淡江（環境變數），維持。其他社團將來開的時候，回呼網址是 `/api/auth/<provider>/callback?club=<id>`（`callbackPath`；提供者的轉址不能帶 header，所以社團放在網址裡，要照這個網址到 Google Cloud／LINE Developers 登錄），流程 cookie 是 `tbt_<provider>_<id>`，回來後導到 `/c/<id>/…`。步驟見 DEPLOY.md §4.19。

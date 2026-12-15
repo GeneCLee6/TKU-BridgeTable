@@ -94,7 +94,7 @@ const ClubNameLink = styled(NavLink)`
   text-decoration: none;
 `
 
-/** "Overtrick" under the club's name: the platform this club is on, leading to its page */
+/** "TKU BridgeTable" under the club's name: the platform this club is on, leading to its page */
 const PlatformLink = styled(NavLink)`
   display: inline-flex;
   align-items: center;

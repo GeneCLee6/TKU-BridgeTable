@@ -1,10 +1,10 @@
-# CLAUDE.md — Overtrick（repo：TKU BridgeTable）
+# CLAUDE.md — TKU BridgeTable
 
 給 Claude Code 的專案說明。開始工作前先讀 `RULES.md` 與 `ARCHITECTURE.md`。
 
 ## 這是什麼
 
-平台的名字是 **Overtrick**（只有英文，社長 2026-11-07 決定，DESIGN.md §6）；淡江橋藝社是平台上的第一個社團。內部識別字（repo、package、Worker、cookie、儲存 key）沿用舊名，不要改。
+平台的名字是 **TKU BridgeTable**（簡稱 BridgeTable；中文內文用「淡江橋牌桌」。擁有者 2026-12-14 決定改回，取代 2026-11-07 的 Overtrick，DESIGN.md §6）；淡江橋藝社是平台上的第一個社團。內部識別字（package、Worker、cookie、儲存 key，以及 TKU Arcade 交接用的 `iss: 'overtrick'`、`#overtrick_token`）沿用舊名，不要改。
 
 淡江橋藝社的線上牌桌：社員註冊（管理員核准）、開桌、四人即時打橋牌、保存牌局紀錄。這個 Worker 也是姊妹站淡江橋譜的後端：兩站共用帳號，橋譜的線上內容、版本紀錄與 AI 匯入在 `worker/book.ts`、`worker/importer.ts`（ARCHITECTURE.md §5.2）。牌桌樣式參照 BBO。React 19 + TypeScript（strict）+ styled-components + Vite；後端是 Cloudflare Worker + 一個 Durable Object（`Club`）。姊妹專案是 TKU BridgeBook（`C:\dev\TKU-BridgeBook`），外框設計與慣例相同。
 

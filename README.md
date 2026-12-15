@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="public/logo.svg" alt="Overtrick" width="392" />
+  <img src="public/logo.svg" alt="TKU BridgeTable" width="480" />
 </p>
 
-# Overtrick · TKU BridgeTable
+# TKU BridgeTable
 
 **A real-time online bridge club: four-player tables, robot partners, board history and club events, running on Cloudflare Workers and Durable Objects.**
 
-Overtrick is the platform's name; the repository, Worker and package keep the original name, TKU BridgeTable. It was built for the Tamkang University Bridge Club (TKU), the first club on the platform, as a members-only alternative to opening private tables on Bridge Base Online (BBO). The same Worker is also the backend for the sister site [TKU BridgeHall](https://github.com/GeneCLee6/TKU-BridgeHall) (shared accounts, handbook content and AI document import).
+TKU BridgeTable (BridgeTable for short) is the platform's name, the same as the repository and the Worker. It was built for the Tamkang University Bridge Club (TKU), the first club on the platform, as a members-only alternative to opening private tables on Bridge Base Online (BBO). The same Worker is also the backend for the sister site [TKU BridgeHall](https://github.com/GeneCLee6/TKU-BridgeHall) (shared accounts, handbook content and AI document import).
 
 **Live:** https://tku-bridge-table.genelee-pro.workers.dev (the public page is [`/about`](https://tku-bridge-table.genelee-pro.workers.dev/about); playing needs a club account approved by an admin)
 

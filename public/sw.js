@@ -1,10 +1,10 @@
-// Overtrick's service worker: lets phones install the site as an app and open it quickly.
+// TKU BridgeTable's service worker: lets phones install the site as an app and open it quickly.
 // Pages always come from the network when it is there (so a new version shows at once); built
 // files, whose names change with every build, come from the cache. The API and the live
 // connection are never touched.
 
-// The version goes up when the shell's files change (2: Overtrick's icons), so no phone keeps old ones
-const CACHE = 'tku-bridge-table-v2'
+// The version goes up when the shell's files change (2: new icons; 3: the name TKU BridgeTable), so no phone keeps old ones
+const CACHE = 'tku-bridge-table-v3'
 // The clubs this browser's push subscription is registered with (src/lib/push.ts writes it): kept
 // across versions, read when the browser renews the subscription
 const PUSH_CACHE = 'tku-bridge-table-push'
@@ -68,7 +68,7 @@ self.addEventListener('push', (event) => {
   } catch {
     message = {}
   }
-  const title = typeof message.title === 'string' && message.title ? message.title : 'Overtrick'
+  const title = typeof message.title === 'string' && message.title ? message.title : 'TKU BridgeTable'
   event.waitUntil(
     self.registration.showNotification(title, {
       body: typeof message.body === 'string' ? message.body : '',

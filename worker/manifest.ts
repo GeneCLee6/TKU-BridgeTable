@@ -7,7 +7,7 @@ import { clubPath } from '../shared/clubs.ts'
  * stays the static `public/manifest.webmanifest` at `/`; another club's is that same file with the
  * club's name and its own `id`, `start_url` and `scope`, so the icons and colours stay in one place.
  * The page links it instead of 淡江's when it is another club's (`src/lib/club.ts` `linkClubManifest`).
- * A club with a logo (AC-12.2) gets it as its only icon (Overtrick's are not that club's app), and
+ * A club with a logo (AC-12.2) gets it as its only icon (the platform's are not that club's app), and
  * its pages read the logo's address from here too (`src/lib/useClubName.ts`).
  */
 
@@ -27,9 +27,9 @@ export function clubManifest(base: Record<string, unknown>, clubId: string, name
     ...(logo && {
       icons: [{ src: clubLogoUrl(clubId, logo.version), sizes: `${logo.size}x${logo.size}`, type: logo.type, purpose: 'any' }],
     }),
-    name: `${name}・Overtrick`,
+    name: `${name}・BridgeTable`,
     short_name: name,
-    description: `${name} on Overtrick`,
+    description: `${name} on TKU BridgeTable`,
     // Its own app (not 淡江's, whose id is its start_url `/`): opens and stays in the club's pages
     id: home,
     start_url: home,

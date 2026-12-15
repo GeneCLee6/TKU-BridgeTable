@@ -52,14 +52,16 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `npx vite --port ${PORT} --strictPort`,
+      // --bypass-lock: in CI the baseline re-run starts Vite again in the same container, where a
+      // reused PID makes Vite 8 take the finished run's lock file for a live server (port clashes still fail)
+      command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
       env: { VISUAL_TEST: '1' },
       url: `http://localhost:${PORT}`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },
     {
-      command: `npx vite build --outDir ${PROD_DIR} --emptyOutDir && npx vite preview --outDir ${PROD_DIR} --port ${PROD_PORT} --strictPort`,
+      command: `npx vite build --bypass-lock --outDir ${PROD_DIR} --emptyOutDir && npx vite preview --bypass-lock --outDir ${PROD_DIR} --port ${PROD_PORT} --strictPort`,
       env: { VISUAL_TEST: '1' },
       url: `http://localhost:${PROD_PORT}`,
       reuseExistingServer: !process.env.CI,
