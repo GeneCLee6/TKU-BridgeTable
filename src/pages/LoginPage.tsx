@@ -25,7 +25,7 @@ const Wrap = styled.main`
   justify-items: center;
   gap: ${({ theme }) => theme.space(4)};
   min-height: calc(100vh - ${({ theme }) => theme.layout.headerHeight});
-  padding: ${({ theme }) => theme.space(8)} 16px;
+  padding: ${({ theme }) => theme.space(6)} 16px;
 `
 
 /** DESIGN.md §7.8: 420 wide, 32 inside, a 3px lantern-gold rule along the top */
@@ -33,7 +33,7 @@ const Panel = styled(Card)`
   --card-pad: ${({ theme }) => theme.space(8)};
   width: min(100%, 420px);
   display: grid;
-  gap: ${({ theme }) => theme.space(5)};
+  gap: ${({ theme }) => theme.space(4)};
   border-top: 3px solid ${({ theme }) => theme.colors.accent};
 
   ${mobile} {
@@ -168,6 +168,12 @@ function oauthReturn(): { provider: OAuthName; step: 'code' | 'apply' | 'error' 
 const Providers = styled.div`
   display: grid;
   gap: ${({ theme }) => theme.space(3)};
+`
+
+/** The small print under the card, kept together so it reads as one footer */
+const Footnotes = styled.div`
+  display: grid;
+  gap: ${({ theme }) => theme.space(1)};
 `
 
 const Footnote = styled(Muted)`
@@ -648,21 +654,23 @@ export function LoginPage() {
           )}
         </Switch>
       </Panel>
-      <Footnote>{t.sharedAccountHint}</Footnote>
-      {/* Another club's officers may ask for a table of their own (e12-t06): on 淡江's sign-in page only, the platform's home */}
-      {currentClub() === DEFAULT_CLUB_ID && (
+      <Footnotes>
+        <Footnote>{t.sharedAccountHint}</Footnote>
+        {/* Another club's officers may ask for a table of their own (e12-t06): on 淡江's sign-in page only, the platform's home */}
+        {currentClub() === DEFAULT_CLUB_ID && (
+          <Footnote>
+            {t.clubApply.fromSignIn} <a href={CLUB_APPLY_PAGE}>{t.clubApply.fromSignInLink}</a>
+          </Footnote>
+        )}
         <Footnote>
-          {t.clubApply.fromSignIn} <a href={CLUB_APPLY_PAGE}>{t.clubApply.fromSignInLink}</a>
+          {registering && <>{t.legal.agree} </>}
+          <a href={appPath('/privacy')}>{t.legal.privacyTitle}</a>
+          {' · '}
+          <a href={appPath('/terms')}>{t.legal.termsTitle}</a>
+          {' · '}
+          <a href={appPath(LANDING_PAGE)}>{t.landing.link}</a>
         </Footnote>
-      )}
-      <Footnote>
-        {registering && <>{t.legal.agree} </>}
-        <a href={appPath('/privacy')}>{t.legal.privacyTitle}</a>
-        {' · '}
-        <a href={appPath('/terms')}>{t.legal.termsTitle}</a>
-        {' · '}
-        <a href={appPath(LANDING_PAGE)}>{t.landing.link}</a>
-      </Footnote>
+      </Footnotes>
     </Wrap>
   )
 }
