@@ -26,7 +26,7 @@ interface Prefs extends SoundPrefs {
   lang: Lang
   /**
    * Whether the viewer picked `lang` themselves (a language menu), rather than it coming from their
-   * browser. Only the landing page asks (`unchosenLang`); the app itself treats both alike
+   * browser. Only a page given `unchosenLang` asks (none does since 2026-12-14); the app treats both alike
    */
   langChosen: boolean
   cardStyle: CardStyle
@@ -70,23 +70,45 @@ function systemMode(): ThemeMode {
   }
 }
 
+/**
+ * `?lang=` in the address: a language the site speaks (`en`, `zh-TW`, `zh-Hans`, `ja`, `ko`, `vi`; `zh`
+ * too). It is taken as the viewer's choice and saved, so a link (the owner's portfolio) can open the
+ * site in a given language
+ */
+function urlLang(): Lang | null {
+  try {
+    const wanted = new URLSearchParams(window.location.search).get('lang')
+    if (!wanted) return null
+    if (/^zh(-tw|-hant.*)?$/i.test(wanted)) return 'zh'
+    if (/^zh-(hans|cn).*$/i.test(wanted)) return 'zh-Hans'
+    return isLang(wanted) ? wanted : null
+  } catch {
+    return null
+  }
+}
+
 /** The language chosen, or else the browser's; for what must speak without this provider (`RootBoundary`) */
 // oxlint-disable-next-line react/only-export-components
 export function storedLang(): Lang {
+  const forced = urlLang()
+  if (forced) return forced
   const stored = readStored().lang
   return isLang(stored) ? stored : systemLang()
 }
 
-/** Traditional Chinese unless the browser asks for another language the site speaks (else English) */
+/**
+ * The browser's top preference: Chinese gets Traditional Chinese (Simplified for zh-Hans, zh-CN and
+ * zh-SG, which the site also speaks), another language the site speaks gets that one, and anything
+ * else - or no answer at all - gets English
+ */
 function systemLang(): Lang {
   try {
-    const wanted = navigator.language.toLowerCase()
-    if (!wanted) return 'zh'
+    const wanted = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase()
     if (wanted.startsWith('zh')) return /hans|cn|sg/.test(wanted) ? 'zh-Hans' : 'zh'
     const base = wanted.split('-')[0]
     return isLang(base) ? base : 'en'
   } catch {
-    return 'zh'
+    return 'en'
   }
 }
 
@@ -113,11 +135,12 @@ export function PreferencesProvider({
 }) {
   const [prefs, setPrefs] = useState<Prefs>(() => {
     const stored = readStored()
+    const forced = urlLang()
     return {
       mode: stored.mode ?? systemMode(),
       deck: stored.deck ?? 'two',
-      lang: isLang(stored.lang) ? stored.lang : systemLang(),
-      langChosen: wasChosen(stored),
+      lang: forced ?? (isLang(stored.lang) ? stored.lang : systemLang()),
+      langChosen: forced ? true : wasChosen(stored),
       cardStyle: stored.cardStyle ?? 'cards',
       sound: stored.sound ?? DEFAULT_SOUND_PREFS.sound,
       soundStyle: SOUND_STYLES.includes(stored.soundStyle as SoundStyle) ? stored.soundStyle! : DEFAULT_SOUND_PREFS.soundStyle,

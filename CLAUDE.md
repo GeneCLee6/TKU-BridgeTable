@@ -49,7 +49,7 @@
 - **只有淡江的第一個帳號會變管理員**（`e12-t06`）：其他社團的第一位管理員只由平台核准申請時建立（`ClubService.provisionFounder`）；測試非淡江社團要先 `provisionFounder` 再登入。社團物件沒有 `meta:club`（也不在 `CLUBS`）時什麼都不回答（ARCHITECTURE.md §1「平台與社團的申請」）。
 - **`/api/book/*` 是淡江橋譜在用的介面**：型別在橋譜的 `src/lib/api.ts`，AI 匯入的扁平 schema 由橋譜的 `src/lib/importResult.ts` 解讀，改了要一起改橋譜。
 - **紀錄頁讀的是 D1 的副本**（ARCHITECTURE.md §5.12）：改了 `summarize`、`BoardSummary` 或索引的表，要把 `worker/history-replica.ts` 的 `REPLICA_VERSION` 加一，副本才會重填；搜尋條件只改 `history-index.ts` 的 `where()`，兩邊共用。
-- **官網頁的語言**：只有 `/about` 對沒選過語言的人顯示英文（`PreferencesProvider` 的 `unchosenLang`，不寫進設定），其他頁照舊偵測；設定裡的 `lang` 可能只是第一次來時偵測到的，要看 `langChosen`。
+- **介面語言**：每一頁（包括 `/about`）第一次來都依瀏覽器第一偏好語言（`navigator.languages`）：中文給繁中（zh-Hans／CN／SG 給簡中）、站上有的其他語言給該語言、其他一律英文；選過就以選的為準；網址帶 `?lang=en`（或 `zh-TW`、`zh-Hans`、`ja`、`ko`、`vi`）時直接用該語言並記成選擇（作品集連結用）（擁有者 2026-12-14，取代 2026-11-07「官網頁只顯示英文」）。`PreferencesProvider` 的 `unchosenLang` 還在但 `App.tsx` 不再用；設定裡的 `lang` 可能只是第一次來時偵測到的，要看 `langChosen`。
 - **SEO 是 build 時產生的靜態檔**（`scripts/seo.ts`）：新增公開頁要加到 `shared/site.ts` 的 `PUBLIC_PAGES`；其他路徑拿到的 `index.html` 一律 `noindex`，網址只寫在 `SITE_URL`（DEPLOY.md §4.21）。
 - **CSP 只放行本站**：網頁的標頭在 `public/_headers`（由 `worker/security-headers.ts` 產生，測試檢查一致）；加外部資源（CDN、字型、分析）或行內 script 會被擋，要先改 `PAGE_CSP`（docs/SECURITY.md §2）。`npm run dev` 不套用 `_headers`，要用 build 後的預覽站檢查。
 - **謎題改了要重算**：改 `shared/puzzle-sets/` 或 `dd.ts` 之後跑 `npm run puzzles`；文字一改版本就變，已發布的題目會退回草稿（ARCHITECTURE.md §5.11）。

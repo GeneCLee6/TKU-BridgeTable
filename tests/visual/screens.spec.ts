@@ -106,8 +106,8 @@ test('lobby · phone', async ({ page }) => {
   await shot(page, 'lobby-phone')
 })
 
-test('landing page · desktop, English in a Chinese browser', async ({ page }) => {
-  await open(page, '/about', { me: null }, DESKTOP)
+test('landing page · desktop, English by ?lang=en in a Chinese browser', async ({ page }) => {
+  await open(page, '/about?lang=en', { me: null }, DESKTOP)
   await expect(page.getByRole('heading', { level: 1, name: STRINGS.en.landing.headline })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await shot(page, 'landing-desktop')
@@ -115,24 +115,26 @@ test('landing page · desktop, English in a Chinese browser', async ({ page }) =
 
 test('landing page · phone dark', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
-  await open(page, '/about', { me: null }, PHONE)
+  await open(page, '/about?lang=en', { me: null }, PHONE)
   await expect(page.getByRole('heading', { level: 1, name: STRINGS.en.landing.headline })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   await shot(page, 'landing-phone-dark')
 })
 
 test('landing page · a member, with their club in the header', async ({ page }) => {
-  await open(page, '/about', {}, WIDE)
+  await open(page, '/about?lang=en', {}, WIDE)
   await expect(page.getByRole('link', { name: STRINGS.en.landing.backTo('Tamkang Bridge Club') })).toBeVisible()
   await shot(page, 'landing-member-wide')
 })
 
-test('the other pages go on following the browser: 繁中 here, after the landing page too', async ({ page }) => {
+// The fixtures reset the saved preferences on every navigation, so that ?lang= is remembered is
+// tested in tests/presentation/landing-language.test.tsx instead
+test('the landing page follows the browser too (繁中 here); ?lang=en switches it', async ({ page }) => {
   await open(page, '/about', { me: null }, DESKTOP)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await page.goto('/')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hant-TW')
-  await expect(page.getByRole('button', { name: '登入' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: STRINGS.zh.landing.headline })).toBeVisible()
+  await page.goto('/?lang=en')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
 })
 
 test('lobby · wide, with the club and the platform named in the header', async ({ page }) => {
